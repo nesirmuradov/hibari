@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Postmark book mockup</title>
+<!-- prompt 80: a picture of the plan for the postmark book, in the game's own look. Not part of the game -->
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=block" rel="stylesheet">
+<style>
+  :root { --ink: #2b2430; --paper: #fbf5e6; --muted: #7c7064; --red: #d8432c; --gold: #f6cf6a; --px: 3px; }
+  body { margin: 0; width: 1290px; height: 820px; background: #3d6f4a; font-family: 'DotGothic16', monospace; color: var(--ink); font-size: 20px; position: relative; overflow: hidden; }
+  .scene { position: absolute; inset: 0; background: linear-gradient(160deg, #5c8f4e, #3f7448 60%, #2f6e8c); filter: blur(1px) brightness(.62); }
+  .box { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: 1080px; background: var(--paper); padding: 22px 30px 26px;
+    box-shadow: 0 calc(var(--px) * -1) 0 var(--ink), 0 var(--px) 0 var(--ink), calc(var(--px) * -1) 0 0 var(--ink), var(--px) 0 0 var(--ink), 0 6px 0 rgba(20, 16, 30, .34); }
+  h2 { margin: 0 0 12px; color: var(--red); font-weight: 400; font-size: 30px; text-align: center; }
+  .tabs { display: flex; gap: 12px; justify-content: center; margin-bottom: 16px; }
+  .btn { padding: 6px 22px; background: var(--paper); box-shadow: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 6px 0 rgba(20, 16, 30, .34); }
+  .btn.on { background: var(--gold); }
+  .btn .new { color: var(--red); }
+  .spread { display: flex; gap: 0; height: 520px; position: relative; }
+  .page { flex: 1; position: relative; background: #fffaf0; box-shadow: inset 0 0 0 2px rgba(43, 36, 48, .18);
+    background-image: linear-gradient(rgba(43, 36, 48, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(43, 36, 48, .05) 1px, transparent 1px); background-size: 26px 26px; }
+  .page + .page { box-shadow: inset 2px 0 0 rgba(43, 36, 48, .32), inset 0 0 0 2px rgba(43, 36, 48, .18); }
+  .page .title { position: absolute; left: 18px; top: 12px; color: var(--muted); font-size: 16px; }
+  .stamp { position: absolute; width: 132px; height: 132px; }
+  .ghost { opacity: .55; }
+  .cursor { position: absolute; width: 22px; height: 22px; }
+  .note { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+  .muted { color: var(--muted); }
+  .count { color: var(--red); }
+  .label { position: absolute; background: #fff4c8; padding: 4px 10px; font-size: 15px; box-shadow: 0 0 0 2px var(--ink); }
+</style>
+<div class="scene"></div>
+<div class="box">
+  <h2>Post box: Chaya</h2>
+  <div class="tabs"><span class="btn">Post (1 letter)</span><span class="btn on">Postmark book <span class="new">· new!</span></span></div>
+  <div class="spread">
+    <div class="page" id="left"><span class="title">The farmlands, the hills</span></div>
+    <div class="page" id="right"><span class="title">The islands, the city</span></div>
+  </div>
+  <div class="note">
+    <span class="muted">Move the stamp with the mouse or the arrows. Click, or press E, to press it down. It stays where you put it.</span>
+    <span class="count">Postmarks: 6 of 21</span>
+  </div>
+</div>
+<script>
+  // tiny pixel pictures, one letter per pixel: . is empty, x is ink. Each stamp is round, in one ink, with its place round the rim and the day
+  const ART = {
+    fuji: ['................', '.......xx.......', '......x..x......', '.....xx.xxx.....', '....x.x.x..x....', '...x........x...', '..x..........x..', '.x............x.', 'xxxxxxxxxxxxxxxx', '..x..x..x..x..x.', '................', '.xxx...xx...xxx.'],
+    tower: ['.......x........', '.......x........', '......xxx.......', '......x.x.......', '.....xxxxx......', '.....x.x.x......', '....xxxxxxx.....', '....x.x.x.x.....', '...xx.x.x.xx....', '...x.xxxxx.x....', '..xx.x...x.xx...', 'xxxxxxxxxxxxxxxx'],
+    lighthouse: ['.......xx.......', '......xxxx......', '......x..x......', '.......xx.......', '.......xx.......', '......x..x......', '......xxxx......', '......x..x......', '.....xxxxxx.....', '.....x....x.....', '..x~~xxxxxx~~x..', 'x~~~~~~~~~~~~~~x'],
+    fox: ['..x.......x.....', '..xx.....xx.....', '..xxx...xxx.....', '..x.xxxxx.x.....', '..xx.x.x.xx.....', '...xxx.xxx......', '....xxxxx.....x.', '....x...x....xx.', '...x.....x..xx..', '...x.....xxxx...', '...xx...xx......', 'xxxxxxxxxxxxxxxx'],
+    sakura: ['......xx..xx....', '.....x..xx..x...', '..xx.x.x..x.x...', '.x..xx..xx..x...', '.x.x..x....x.xx.', '..x.xx.x..x.x..x', '...x..xx.xx..x.x', '....x...x...xx..', '........x.......', '........x.......', '.......xxx......', 'xxxxxxxxxxxxxxxx'],
+    snow: ['......xxxx......', '.....x....x.....', '.....x.x.x.....', '......xxxx......', '.....xxxxxx.....', '....x......x....', '...x...xx...x...', '...x........x...', '....x......x....', '.....xxxxxx.....', '.x~x~x~x~x~x~x~.', 'xxxxxxxxxxxxxxxx'],
+    tea: ['................', '......xxxx......', '.....x....x.....', '..xxxxxxxxxxx...', '.x.x........x.x.', 'x..x........x..x', '...x..xxxx..x...', '...x........x...', '....x......x....', '.....xxxxxx.....', '..xx.xx.xx.xx...', 'xxxxxxxxxxxxxxxx'],
+  };
+  function stamp(art, ink, top, bottom, angle, gaps = 0) {
+    const S = 132, C = S / 2, P = 5, w = art[0].length * P, h = art.length * P, ox = C - w / 2, oy = C - h / 2 - 4;
+    let rects = '';
+    const rnd = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(top.length * 97 + angle * 13 + 7);
+    art.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.' && rnd() > gaps) rects += `<rect x="${ox + x * P}" y="${oy + y * P}" width="${P}" height="${P}" opacity="${c === '~' ? .5 : 1}"/>`; }));
+    const id = 'p' + Math.random().toString(36).slice(2);
+    return `<svg class="stamp-svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" style="transform: rotate(${angle}deg)">
+      <defs><path id="${id}t" d="M ${C - 52} ${C} A 52 52 0 0 1 ${C + 52} ${C}"/><path id="${id}b" d="M ${C - 56} ${C} A 56 56 0 0 0 ${C + 56} ${C}"/></defs>
+      <g fill="${ink}" stroke="${ink}">
+        <circle cx="${C}" cy="${C}" r="63" fill="none" stroke-width="4" stroke-dasharray="${gaps ? '28 3 40 2' : 'none'}"/>
+        <circle cx="${C}" cy="${C}" r="45" fill="none" stroke-width="2"/>
+        <text font-family="DotGothic16" font-size="13" stroke="none" letter-spacing="1"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${top}</textPath></text>
+        <text font-family="DotGothic16" font-size="12" stroke="none"><textPath href="#${id}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">${bottom}</textPath></text>
+        <g stroke="none">${rects}</g>
+      </g></svg>`;
+  }
+  const put = (page, x, y, html, cls = '') => { const d = document.createElement('div'); d.className = 'stamp ' + cls; d.style.left = x + 'px'; d.style.top = y + 'px'; d.innerHTML = html; document.getElementById(page).append(d); return d; };
+  put('left', 40, 60, stamp(ART.fox, '#c23a2a', 'INARI SHRINE', 'DAY 3', -8, .05));
+  put('left', 250, 120, stamp(ART.snow, '#3a6fb8', 'YUKIMURA', 'DAY 9', 11, .08));
+  put('left', 120, 300, stamp(ART.fuji, '#3a6fb8', 'MATSUMI', 'DAY 9', -4, .03));
+  put('right', 60, 70, stamp(ART.tower, '#c23a2a', 'OLD TOWN', 'DAY 6', 6, .06));
+  put('right', 300, 60, stamp(ART.lighthouse, '#2f7f8a', 'LIGHTHOUSE ISLE', 'DAY 5', -12, .04));
+  put('right', 210, 270, stamp(ART.sakura, '#c8467a', 'SAKURA ISLE', 'DAY 7', 3, .07));
+  // the new one, following the cursor, not yet pressed
+  const g = put('left', 330, 330, stamp(ART.tea, '#4f7a2c', 'CHAYA', 'DAY 10', 9), 'ghost');
+  const cur = document.createElement('div'); cur.className = 'cursor'; cur.style.left = '455px'; cur.style.top = '430px';
+  cur.innerHTML = '<svg viewBox="0 0 11 11" width="22" height="22"><path d="M0 0 L0 9 L2.5 6.5 L4.5 10.5 L6 9.8 L4.2 6 L7.5 6 Z" fill="#fff" stroke="#2b2430" stroke-width="1"/></svg>';
+  document.getElementById('left').append(cur);
+  const lab = document.createElement('div'); lab.className = 'label'; lab.style.left = '300px'; lab.style.top = '470px'; lab.textContent = 'click to press it here'; document.getElementById('left').append(lab);
+</script>

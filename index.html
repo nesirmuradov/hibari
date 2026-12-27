@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Letters from Hibari</title>
+<meta name="description" content="A cozy delivery game on a small island chain in Japan. Ride the roads, bring the post, and get the island talking again.">
+<!-- the page's own picture is drawn here too, a letter with a red seal, so there's no image file and nothing to fetch -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect x='1' y='3' width='14' height='10' fill='%232b2430'/><rect x='2' y='4' width='12' height='8' fill='%23fbf5e6'/><path d='M2 4h1v1h1v1h1v1h1v1h4v-1h1v-1h1v-1h1v-1h1v1h-1v1h-1v1h-1v1h-1v1h-4v-1h-1v-1h-1v-1h-1v-1h-1z' fill='%232b2430'/><rect x='6' y='8' width='4' height='3' fill='%23d8432c'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/ui.css?v=403">
+<link rel="preload" as="image" href="assets/logo.webp">
+</head>
+<body>
+<canvas id="paint"></canvas>
+<div id="ui"></div>
+<script>
+// If the game can't start at all, say so and offer a way out, instead of a blank page (the audit of 10 November, 1.4). Starting over keeps
+// the old save aside in the browser, under its name with '.unread' on the end
+(() => {
+  let failed = false, shown = false;
+  const started = () => !!(window.CP && CP.world), fail = () => { if (!started()) failed = true; };
+  addEventListener('error', fail);
+  addEventListener('unhandledrejection', fail);
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    const KEY = 'delivery-artist.post.1', box = document.createElement('div');
+    box.id = 'nostart';
+    box.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:24px;background:#16141c;color:#fff8ec;font:18px/1.6 ui-monospace,Menlo,Consolas,monospace;text-align:center';
+    box.innerHTML = '<div style="max-width:540px"><p>Letters from Hibari couldn\u2019t start.</p><p>It may be a saved game it can\u2019t read. Starting over puts that save aside and begins a new game.</p><p><button id="nostart-again">Try again</button> <button id="nostart-over">Start over</button></p></div>';
+    document.body.appendChild(box);
+    for (const b of box.querySelectorAll('button')) b.style.cssText = 'font:inherit;padding:6px 16px;margin:6px;cursor:pointer;color:#fff8ec;background:#2b2430;border:2px solid #fff8ec;border-radius:4px';
+    document.getElementById('nostart-again').onclick = () => location.reload();
+    document.getElementById('nostart-over').onclick = () => {
+      try { const raw = localStorage.getItem(KEY); if (raw) localStorage.setItem(KEY + '.unread', raw); localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ }
+      location.reload();
+    };
+  };
+  addEventListener('load', () => { const check = () => { if (started()) return; if (failed) show(); else setTimeout(check, 1000); }; setTimeout(check, 500); });
+})();
+</script>
+<script src="assets/plan.js?v=403"></script>
+<script src="content.js?v=403"></script>
+<script src="src/core.js?v=403"></script>
+<script src="src/feedback.js?v=403"></script>
+<script src="assets/manifest.js?v=403"></script>
+<script src="assets/japan.js?v=403"></script>
+<script src="assets/modern.js?v=403"></script>
+<script src="assets/icons.js?v=403"></script>
+<script src="assets/portraits.js?v=403"></script>
+<script src="assets/vehicles.js?v=403"></script>
+<script src="src/stack/mesh.js?v=403"></script>
+<script src="src/stack/gl.js?v=403"></script>
+<script src="src/stack/painter.js?v=403"></script>
+<script src="src/systems/terrain.js?v=403"></script>
+<script src="src/systems/unlocks.js?v=403"></script>
+<script src="src/systems/post.js?v=403"></script>
+<script src="src/systems/route.js?v=403"></script>
+<script src="src/systems/sky.js?v=403"></script>
+<script src="src/systems/audio.js?v=403"></script>
+<script src="assets/music.js?v=403"></script>
+<script src="assets/recorded.js?v=403"></script>
+<script src="src/systems/music.js?v=403"></script>
+<script src="src/world/land.js?v=403"></script>
+<script src="src/world/look.js?v=403"></script>
+<script src="src/world/props.js?v=403"></script>
+<script src="src/world/rail.js?v=403"></script>
+<script src="src/world/ferry.js?v=403"></script>
+<script src="src/world/changes.js?v=403"></script>
+<script src="src/world/folk.js?v=403"></script>
+<script src="src/world/guide.js?v=403"></script>
+<script src="src/world/gates.js?v=403"></script>
+<script src="src/world/photos.js?v=403"></script>
+<script src="src/systems/moped.js?v=403"></script>
+<script src="src/systems/pilot.js?v=403"></script>
+<script src="src/systems/life.js?v=403"></script>
+<script src="src/systems/traffic.js?v=403"></script>
+<script src="src/systems/story.js?v=403"></script>
+<script src="src/world/world.js?v=403"></script>
+<script src="src/ui.js?v=403"></script>
+<script src="src/post-ui.js?v=403"></script>
+<script src="src/helmet.js?v=403"></script>
+<script src="src/cargo.js?v=403"></script>
+<script src="src/postmarks.js?v=403"></script>
+<script src="src/minimap.js?v=403"></script>
+<script src="src/meter.js?v=403"></script>
+<script src="src/main.js?v=403"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Artist menu SVGs</title>
+<!-- every SVG in this folder on one page. Open it through the game's server (tools/serve.py), or straight from the folder -->
+<style>
+  body { margin: 0; padding: 16px; background: #1c1824; color: #fbf5e6; font: 14px/1.4 ui-monospace, Menlo, monospace; }
+  h2 { font-weight: 400; color: #f6cf6a; margin: 24px 0 8px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  figure { margin: 0; background: #2b2430; padding: 6px; }
+  figcaption { padding-top: 4px; font-size: 12px; color: #c9bfae; }
+  .svgbox { display: block; }
+  .screens .svgbox { width: 576px; }
+  .parts .svgbox { width: 320px; background: #3a3340; }
+  .icons .svgbox { width: 72px; background: #3a3340; }
+</style>
+<h1 style="font-weight:400">Delivery Artist: the menu screens as SVG</h1>
+<div id="all"></div>
+<script>
+  // the list is written in by hand below so the page works from the folder too
+  const files = {"screens": ["screen-01-title-first-load.svg", "screen-02-title-paused.svg", "screen-03-title-keys.svg", "screen-04-title-new-game.svg", "screen-05-title-load-file.svg", "screen-06-title-load-wrong-file.svg", "screen-07-map.svg", "screen-08-station-map.svg", "screen-09-ferry-map.svg", "screen-10-shed.svg", "screen-11-bag.svg", "screen-12-story-card.svg", "screen-13-end.svg", "screen-14-ending-test.svg", "screen-15-play-again.svg", "screen-16-letter.svg", "screen-17-lost-page.svg", "screen-18-cargo.svg", "screen-19-post-box.svg", "screen-20-helmet.svg"], "parts": ["part-button-chosen.svg", "part-button-disabled.svg", "part-button-small-on.svg", "part-button-small.svg", "part-button.svg", "part-card-empty.svg", "part-card-with-everything.svg", "part-emblem.svg", "part-game-title.svg", "part-list-row.svg", "part-paper.svg", "part-save-and-load.svg", "part-setting-sound.svg", "part-setting-strip.svg", "part-small-text.svg", "part-text.svg", "part-title.svg"], "icons": ["icon-anchor.svg", "icon-anchorNone.svg", "icon-blue.svg", "icon-board.svg", "icon-bottle.svg", "icon-box.svg", "icon-branch.svg", "icon-bread.svg", "icon-camera.svg", "icon-cameraNone.svg", "icon-chest.svg", "icon-coin.svg", "icon-fish.svg", "icon-gear.svg", "icon-give.svg", "icon-helmet.svg", "icon-hinata.svg", "icon-ice.svg", "icon-ink.svg", "icon-keys.svg", "icon-lantern.svg", "icon-letter.svg", "icon-mailsack.svg", "icon-moon.svg", "icon-oil.svg", "icon-page.svg", "icon-paint.svg", "icon-paper.svg", "icon-potato.svg", "icon-puppy.svg", "icon-rain.svg", "icon-sack.svg", "icon-satchel.svg", "icon-ship.svg", "icon-snow.svg", "icon-soup.svg", "icon-stamp.svg", "icon-stampNone.svg", "icon-sun.svg", "icon-teaset.svg", "icon-tin.svg", "icon-tofu.svg", "icon-torii.svg", "icon-toriiNone.svg", "icon-wrench.svg"]};
+  const all = document.getElementById('all');
+  for (const [group, names] of Object.entries(files)) {
+    const h = document.createElement('h2'); h.textContent = group; all.append(h);
+    const grid = document.createElement('div'); grid.className = 'grid ' + group; all.append(grid);
+    names.forEach(async (n, k) => {
+      const f = document.createElement('figure'), o = document.createElement('a'), c = document.createElement('figcaption');
+      o.href = group + '/' + n; o.className = 'svgbox'; c.textContent = n;
+      f.append(o, c); grid.append(f);
+      // put into the page itself, so the font loads; each file's clip names made its own
+      try {
+        const text = await (await fetch(o.href)).text();
+        o.innerHTML = text.replace(/<\?xml[^>]*>/, '').replace(/clip(\d+)/g, `clip${group}${k}_$1`);
+        const s = o.querySelector('svg'); s.removeAttribute('height'); s.style.width = '100%'; s.style.height = 'auto'; s.style.display = 'block';
+      } catch { o.textContent = 'open ' + n; }
+    });
+  }
+</script>

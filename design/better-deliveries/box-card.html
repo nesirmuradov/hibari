@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2b2430; --paper:#fbf5e6; --muted:#7c7064; --red:#d8432c; --gold:#f6cf6a; --sea:#2a9ad2; }
+  body { margin:0; width:1100px; height:640px; background:#7fb36a; font-family:'DotGothic16', monospace; color:var(--ink); display:flex; gap:28px; padding:28px; box-sizing:border-box; }
+  .box { background:var(--paper); box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),0 6px 0 rgba(20,16,30,.34); padding:16px 18px; }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:400; }
+  .sub { color:var(--muted); font-size:15px; margin-bottom:12px; }
+  .row { display:flex; align-items:center; gap:12px; padding:9px 8px; border-top:2px dashed #d8ccb4; font-size:17px; }
+  .row.on { background:#fff1c2; }
+  .tick { width:20px; height:20px; box-shadow:inset 0 0 0 2px var(--ink); display:grid; place-items:center; font-size:15px; }
+  .kind { font-size:12px; padding:2px 6px; color:#fff; }
+  .plain { background:#8d8170; } .express { background:var(--red); } .reg { background:var(--sea); }
+  .who { flex:1; } .who small { display:block; color:var(--muted); font-size:13px; }
+  .dist { color:var(--muted); font-size:15px; width:56px; text-align:right; }
+  .bar { height:6px; background:var(--red); margin-top:3px; width:70%; }
+  .foot { display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:16px; }
+  .btn { padding:6px 14px; box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink); background:var(--gold); }
+  .side { width:330px; display:flex; flex-direction:column; gap:20px; }
+  .note h2 { font-size:18px; margin:0 0 8px; font-weight:400; }
+  .note p { margin:0 0 8px; font-size:15px; line-height:1.35; }
+  .tag { display:inline-block; }
+</style></head><body>
+<div class="box" style="width:680px">
+  <h1>Post box, Lantern Row</h1>
+  <div class="sub">5 waiting. Your bag has room for 3 boxes. Pick what to take.</div>
+  <div class="row on"><div class="tick">✓</div><span class="kind express">EXPRESS</span><div class="who">Akari, the lantern shop<small>Swift clock starts when you take it</small><div class="bar"></div></div><div class="dist">120 m</div></div>
+  <div class="row on"><div class="tick">✓</div><span class="kind plain">PLAIN</span><div class="who">Kuro, the ink shop<small>No clock. Take your time.</small></div><div class="dist">40 m</div></div>
+  <div class="row on"><div class="tick">✓</div><span class="kind reg">REGISTERED</span><div class="who">His Lordship, Castle Hill<small>Stop and hand it over. He signs.</small></div><div class="dist">310 m</div></div>
+  <div class="row"><div class="tick"></div><span class="kind plain">PLAIN</span><div class="who">Madam Uo, the fish market<small>No clock.</small></div><div class="dist">260 m</div></div>
+  <div class="row"><div class="tick"></div><span class="kind plain">PLAIN</span><div class="who">Kaze, the watchtower<small>No clock. Over the White Hills road.</small></div><div class="dist">540 m</div></div>
+  <div class="foot"><span>3 of 3 boxes &nbsp;·&nbsp; 3 on one trip: +bonus</span><span class="btn">E &nbsp;Take these</span></div>
+</div>
+<div class="side">
+  <div class="box note"><h2>What's new here</h2>
+    <p>1. Every letter shows its kind. Only <b style="color:var(--red)">express</b> has a Swift clock.</p>
+    <p>2. You choose what to take. If you just press E, it takes what fits, nearest first, like today.</p>
+    <p>3. Distances help you plan a loop.</p></div>
+  <div class="box note"><h2>A mock, not the real art</h2>
+    <p>The finished card would use your UI pictures when they come.</p></div>
+</div>
+</body></html>

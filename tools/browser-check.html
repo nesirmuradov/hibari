@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delivery Artist: browser check</title>
+</head>
+<body style="margin:0;padding:24px;background:#16141c;color:#fff8ec;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace">
+<p>Loading Delivery Artist to check it in this browser…</p>
+<script>
+// Loads the game just as index.html does, then runs tools/browser-check.js once it has started. Open this page in any browser, served from
+// the games folder: http://127.0.0.1:<port>/delivery-artist/tools/browser-check.html. What it finds shows on the page when it's done, and
+// goes to tools/save-pictures.py if that's running on port 5331. See tools/browser-check.js
+fetch('../index.html?' + Date.now()).then(r => r.text()).then(html => {
+  html = html.replace('<head>', '<head><base href="../">').replace('</body>', '<script src="tools/browser-check.js?' + Date.now() + '"><\/script></body>');
+  document.open();
+  document.write(html);
+  document.close();
+}).catch(e => { document.body.insertAdjacentHTML('beforeend', '<p>Could not load the game: ' + e + '</p>'); });
+</script>
+</body>
+</html>
